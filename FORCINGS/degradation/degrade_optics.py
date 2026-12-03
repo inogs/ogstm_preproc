@@ -20,6 +20,8 @@ and degrades resolution by ndeg.
 this is a dirty fix, if original ERA5 outputs are unavailable
 '''
 
+compr_args = {"compression": "zlib", "complevel": 5, "shuffle": True}
+
 def argument():
     parser = ArgumentParser()
     parser.add_argument('--yamlfile','-y',
@@ -111,16 +113,16 @@ def climatm_writer(outfile, Od, TheMask):
     ncOUT.createDimension('lon',jpi);
     ncOUT.createDimension('lat',jpj);
 
-    ncvar = ncOUT.createVariable('lon' ,'d',('lat','lon')); ncvar[:] = TheMask.xlevels
-    ncvar = ncOUT.createVariable('lat' ,'d',('lat','lon')); ncvar[:] = TheMask.ylevels
+    ncvar = ncOUT.createVariable('lon' ,'d',('lat','lon'),**compr_args); ncvar[:] = TheMask.xlevels
+    ncvar = ncOUT.createVariable('lat' ,'d',('lat','lon'),**compr_args); ncvar[:] = TheMask.ylevels
 
     setattr(ncOUT['lon'], 'units', 'degrees')
     setattr(ncOUT['lon'], 'long_name', 'longitude')
     setattr(ncOUT['lat'], 'units', 'degrees')
     setattr(ncOUT['lat'], 'long_name', 'longitude')
 
-    ncvar = ncOUT.createVariable('cdrem', 'd', ('lat','lon')) ; ncvar[:] = Od['cdrem'].values[:]
-    ncvar = ncOUT.createVariable('cldtcm', 'd', ('lat','lon')); ncvar[:] = Od['cldtcm'].values[:]
+    ncvar = ncOUT.createVariable('cdrem', 'd', ('lat','lon'),**compr_args) ; ncvar[:] = Od['cdrem'].values[:]
+    ncvar = ncOUT.createVariable('cldtcm', 'd', ('lat','lon'),**compr_args); ncvar[:] = Od['cldtcm'].values[:]
 
     setattr(ncOUT['cdrem'], 'units', '[um]')
     setattr(ncOUT['cdrem'], 'long_name', 'cloud droplet effective radius')
@@ -137,9 +139,9 @@ def aero_writer(outfile, Od, TheMask):
     ncOUT.createDimension('lat',jpj);
     ncOUT.createDimension('depth',jpk);
     #
-    ncvar = ncOUT.createVariable('lon' ,'d',('lat','lon')); ncvar[:] = TheMask.xlevels
-    ncvar = ncOUT.createVariable('lat' ,'d',('lat','lon')); ncvar[:] = TheMask.ylevels
-    ncvar = ncOUT.createVariable('depth' ,'d',('depth')); ncvar[:] = TheMask.zlevels
+    ncvar = ncOUT.createVariable('lon' ,'d',('lat','lon'),**compr_args); ncvar[:] = TheMask.xlevels
+    ncvar = ncOUT.createVariable('lat' ,'d',('lat','lon'),**compr_args); ncvar[:] = TheMask.ylevels
+    ncvar = ncOUT.createVariable('depth' ,'d',('depth'),**compr_args); ncvar[:] = TheMask.zlevels
     #
     setattr(ncOUT['lon'], 'units', 'degrees')
     setattr(ncOUT['lon'], 'long_name', 'longitude')
@@ -150,7 +152,7 @@ def aero_writer(outfile, Od, TheMask):
     #
     vlist = list(Od.variables.keys())
     for var in vlist:
-        ncvar = ncOUT.createVariable(var, 'd', ('depth','lat','lon')) ; ncvar[:] = Od[var].values[:]
+        ncvar = ncOUT.createVariable(var, 'd', ('depth','lat','lon'),**compr_args) ; ncvar[:] = Od[var].values[:]
     #
     setattr(ncOUT['taua'], 'long_name', 'aerosol optical thickness')
     setattr(ncOUT['taua'], 'units', '[-]')
@@ -171,12 +173,12 @@ def atm_writer(outfile, Od, TheMask):
     ncOUT.createDimension('lon',jpi);
     ncOUT.createDimension('lat',jpj);
     #
-    ncvar = ncOUT.createVariable('lon' ,'d',('lat','lon')); ncvar[:] = TheMask.xlevels
-    ncvar = ncOUT.createVariable('lat' ,'d',('lat','lon')); ncvar[:] = TheMask.ylevels
+    ncvar = ncOUT.createVariable('lon' ,'d',('lat','lon'),**compr_args); ncvar[:] = TheMask.xlevels
+    ncvar = ncOUT.createVariable('lat' ,'d',('lat','lon'),**compr_args); ncvar[:] = TheMask.ylevels
     #
     vlist = list(Od.variables.keys())
     for var in vlist:
-        ncvar = ncOUT.createVariable(var, 'd', ('lat','lon')) ; ncvar[:] = Od[var].values[:]
+        ncvar = ncOUT.createVariable(var, 'd', ('lat','lon'),**compr_args) ; ncvar[:] = Od[var].values[:]
     #
     setattr(ncOUT['lon'], 'units', 'degrees')
     setattr(ncOUT['lon'], 'long_name', 'longitude')    

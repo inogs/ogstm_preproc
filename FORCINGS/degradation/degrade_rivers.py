@@ -88,6 +88,15 @@ def degrade_RIV(R, tmask_in, Warea, Mask_out, outfile, ndeg=1):
     Rd = xr.Dataset(Rd)
     return Rd
 
+def compress_ds(Rd):
+    encoding = {}
+    for var in Rd.data_vars:
+        encoding[var] = {"zlib": True, 
+                         "complevel": 5, 
+                         "shuffle": True}
+        return Rd, encoding
+
+
 if __name__=='__main__':
     try:
         from mpi4py import MPI
@@ -133,4 +142,6 @@ if __name__=='__main__':
         outfile = outdir / rfile.name
         R = load_rfile(rfile, ndeg)
         Rd = degrade_RIV(R, tmask_in, Warea, Mask_out, outfile, ndeg)
-        Rd.to_netcdf(outfile, format='NETCDF4_CLASSIC')
+        # compress
+        Rd, encoding = compress_ds(Rd)
+        Rd.to_netcdf(outfile, format='NETCDF4_CLASSIC', encoding=encoding)
