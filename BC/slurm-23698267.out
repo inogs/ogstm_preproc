@@ -1,0 +1,8 @@
+PrEx Thu Nov 26 15:59:24 CET 2026    > python main.py
+11/26/2026 16:02:53 BOUNDARY CONDITIONS python version 1.0
+appending  N1p  in  /g100_work/OGS_test2528/ggalli00/REA27/qDEG_SETUP/BC/OPE_yyyy0630-00:00:00.nc
+appending  N3n  in  /g100_work/OGS_test2528/ggalli00/REA27/qDEG_SETUP/BC/OPE_yyyy0630-00:00:00.nc
+appending  N5s  in  /g100_work/OGS_test2528/ggalli00/REA27/qDEG_SETUP/BC/OPE_yyyy0630-00:00:00.nc
+appending  O3c  in  /g100_work/OGS_test2528/ggalli00/REA27/qDEG_SETUP/BC/OPE_yyyy0630-00:00:00.nc
+appending  O3h  in  /g100_work/OGS_test2528/ggalli00/REA27/qDEG_SETUP/BC/OPE_yyyy0630-00:00:00.nc
+PrEx Thu Nov 26 16:03:12 CET 2026   0< python main.py [ok]
