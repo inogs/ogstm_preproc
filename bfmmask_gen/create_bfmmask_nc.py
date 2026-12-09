@@ -1,80 +1,40 @@
-import re
-import numpy as np
+import argparse
+from bitsea.utilities.argparse_types import existing_file_path
+from pathlib import Path
 import netCDF4 as nc
-
-from commons.mask import Mask
-
+from bitsea.commons.mask import Mask
 
 
-def create_bfmmask_nc(meshmask_file="meshmask.nc", boundary_namelist="boundaries.nml", output_file="bfmmask.nc"):
-    
-    # create meshmask object
-    meshmask = Mask.from_file(meshmask_file)
-    
-    # get dimensions
-    (jpk, jpj, jpi) = meshmask.shape
-    bfmmask = meshmask.mask
-    
-    # parse fortran namelist to get boundary infos and set mask accordingly
-    with open(boundary_namelist, 'r') as boundaries:
-        
-        for b_line in boundaries:
-            
-            if (b_line[0] == '!'): continue
-            
-            b_infos = b_line.split()
-            
-            if (len(b_infos) > 1):
-                
-                b_type = b_infos[1].replace(",", "")
-                b_file = b_infos[2].replace(",", "")
-                
-                # remove sponge points for every sponge boundary
-                if (b_type == "SPO"): # only western sponge boundary supported
+def argument():
+    parser = argparse.ArgumentParser(description = '''
+   Generates bfmmask file from meshmask.
+    ''')
+    parser.add_argument(   '--outfile', '-o',
+                                type = Path,
+                                required = True,
+                                help = 'Output file of the generated bfmmask'
+                                )
 
-                    print("INFO: inside sponge branch")
-                    
-                    with open(b_file, 'r') as boundary:
-                        for d_line in boundary:
-                            if (re.search("length", d_line)):
-                                length = float(d_line.split()[2].replace("d", "e"))
-                                sample_lat = meshmask.ylevels[0,0]
-                                (idx, _) = meshmask.convert_lon_lat_to_indices(lon=length, lat=sample_lat)
-                                bfmmask[..., 0:idx+3] = False # hard-coded 3 cells of safety bound after the sponge
-                
-                # remove open boundary points for every open boundary
-                elif (b_type == "OPE"):
+    parser.add_argument(   '--maskfile','-m',
+                                type = existing_file_path,
+                                required = False,
+                                default = "/g100_work/OGS_test2528/V13C/QUID/SETUP/PREPROC/MASK/OGS/meshmask.nc",
+                                help = 'Path of the mask file'
+                                )
 
-                    print("INFO: inside open branch")
+    return parser.parse_args()
 
-                    b_filenames_list = b_infos[3].replace(",", "")
-
-                    with open(b_file, 'r') as boundary:
-                        for d_line in boundary:
-                            if (re.search("vars\(1\)", d_line)):
-                                first_var = d_line.split()[2].replace("\"", "")
-
-                    with open(b_filenames_list, 'r') as nc_files:
-                        _ = nc_files.readline() # skip first line
-                        sample_file = nc_files.readline().replace("\'", "").replace("\n", "")
-                        sample_data = np.array(nc.Dataset(sample_file).variables[first_var])
-                        b_points = np.logical_and(sample_data < 1.0e19, sample_data > 1.0e-6)
-                        bfmmask = np.logical_and(bfmmask, ~b_points)
-    
-    # write to netcdf file
-    out = nc.Dataset(output_file, 'w')
-    
-    out.createDimension("x", jpi);
-    out.createDimension("y", jpj);
-    out.createDimension("z", jpk);
-    
-    ncvar = out.createVariable("bfmmask", 'b', ("z", "y", "x"))
-    
-    ncvar[:] = bfmmask
-    
-    out.close()
+args = argument()
 
 
+meshmask = Mask.from_file(args.maskfile)
+(jpk, jpj, jpi) = meshmask.shape
+out = nc.Dataset(args.outfile, 'w')
 
-if __name__ == "__main__":
-    create_bfmmask_nc()
+out.createDimension("x", jpi);
+out.createDimension("y", jpj);
+out.createDimension("z", jpk);
+
+ncvar = out.createVariable("bfmmask", 'b', ("z", "y", "x"))
+ncvar[:] = meshmask.mask
+out.close()
